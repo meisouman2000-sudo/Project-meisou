@@ -1,0 +1,61 @@
+# Mind Buddy (瞑想アプリ - Antigravity)
+
+## 開発の意図・目的
+「Mind Buddy」は、ADHD特性（多動性・衝動性・不注意）を持つユーザーを対象とした、**ゲーミフィケーションとエビデンスベースの瞑想を融合させたiOS/Android向けアプリケーション**です。
+
+**コアコンセプト:**
+- **バディと共に成長**: AIキャラクター「ネリ」との対話や育成を通じて、継続的なモチベーションを維持する。
+- **可視化された進歩**: マインド・レシーバー（クリスタルゲージ）やスキルツリー「脳内コネクト・マップ」により、脳の変化やスキルの習得を視覚的に実感できる。
+- **特性に応じたアプローチ**: ユーザーの特性タイプ（ダイバー/レーサー/ミックス）を診断し、最適な瞑想カリキュラム、UIデザイン、フィードバックを提供する。
+- **挫折させない仕組み**: 15秒〜3分の短時間セッション、失敗を許容する優しいフィードバック、適切な報酬設計により、ADHDユーザー特有の「継続の難しさ」を克服する。
+
+## 開発環境
+- **Flutter**: 3.38.9 (channel stable)
+- **Dart**: 3.10.8
+- **DevTools**: 2.51.1
+- **OS**: macOS (開発拠点), Windows/Android/iOS対応予定
+
+## アプリ起動方法
+
+### 前提条件
+- Flutter SDKがインストールされていること
+- 適切なIDE（VS Code, Android Studio, IntelliJなど）がセットアップされていること
+
+### 実行手順
+
+1. **依存関係の取得**
+   ```bash
+   flutter pub get
+   ```
+
+2. **アプリの実行（Chromeプレビュー）**
+   最も手軽な動作確認方法です。
+   ```bash
+   flutter run -d chrome
+   ```
+
+3. **アプリの実行（iOSシミュレータ / Androidエミュレータ）**
+   モバイルデバイスでの動作を確認する場合。
+   ```bash
+   # iOS
+   open -a Simulator
+   flutter run -d ups
+
+   # Android
+   # エミュレータを起動してから:
+   flutter run -d android
+   ```
+
+4. **検証（Lintチェック）**
+   コードの品質チェックを行います。
+   ```bash
+   flutter analyze
+   ```
+
+## ディレクトリ構成
+- `lib/main.dart`: エントリーポイント
+- `lib/screens/`: 各画面の実装（Home, Usage, Diagnosis等）
+- `lib/widgets/`: 再利用可能なウィジェット（Buddy, SkillNode, CrystalGauge等）
+- `lib/models/`: データモデル（GameState, UserType, SkillTreeData等）
+- `lib/theme/`: テーマ定義、アイコン、カラーパレット
+- `lib/services/`: ビジネスロジック、バイブレーション制御等
