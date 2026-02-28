@@ -87,9 +87,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
 
-              // マインド・レシーバー（クリスタルゲージ）
+              // クリスタル・ゲージ（水が溜まるクリスタル容器）
               Center(
                 child: CrystalGauge(
                   progress: widget.gameState.expProgress,
@@ -102,7 +102,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   reps: widget.gameState.totalReps,
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
 
               // タイプ別パラメータバー
               _buildParameterBar(),
