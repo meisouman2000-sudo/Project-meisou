@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/app_icons.dart';
+import '../../widgets/animated_backgrounds/onboarding_page_background.dart';
 import '../../models/user_type.dart';
 import '../diagnosis/signal_catch_screen.dart';
 import '../main_navigation.dart';
@@ -50,72 +51,103 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (_currentPage < _pages.length - 1) {
       _pageController.nextPage(
         duration: const Duration(milliseconds: 400),
-        curve: Curves.easeInOut,
+        curve: Curves.easeInOutCubic,
       );
     } else {
-      // 診断ゲームへ
-      HapticFeedback.mediumImpact();
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (context) => const SignalCatchScreen(),
-        ),
-      );
+      _goToDiagnosis();
     }
+  }
+
+  /// 診断なしでメインへ（サンプルデータで即価値体験）
+  void _goToMainWithoutDiagnosis() {
+    HapticFeedback.lightImpact();
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (context) => const MainNavigation(userType: UserType.diver),
+      ),
+      (route) => false,
+    );
+  }
+
+  /// 診断ゲームへ
+  void _goToDiagnosis() {
+    HapticFeedback.mediumImpact();
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (context) => const SignalCatchScreen(),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // スキップボタン
-            Align(
-              alignment: Alignment.topRight,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: TextButton(
-                  onPressed: () {
-                    // 診断をスキップしてデフォルト(ダイバー)でホーム画面へ
-                    Navigator.of(context).pushAndRemoveUntil(
-                      MaterialPageRoute(
-                        builder: (context) => const MainNavigation(
-                          userType: UserType.diver,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          // ページごとに切り替わる背景アニメーション
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 800),
+            switchInCurve: Curves.easeInOut,
+            switchOutCurve: Curves.easeInOut,
+            child: OnboardingPageBackground(
+              key: ValueKey<int>(_currentPage),
+              pageIndex: _currentPage,
+            ),
+          ),
+          SafeArea(
+            child: Column(
+              children: [
+                // 初回1分で価値体験: すぐ始める／スキップを明確に
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      TextButton(
+                        onPressed: _goToMainWithoutDiagnosis,
+                        child: Text(
+                          'すぐ始める',
+                          style: TextStyle(
+                            color: AppColors.accent.withValues(alpha: 0.9),
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
-                      (route) => false,
-                    );
-                  },
-                  child: Text(
-                    'スキップ',
-                    style: TextStyle(
-                      color: AppColors.textSecondary.withValues(alpha: 0.6),
-                      fontSize: 14,
-                    ),
+                      TextButton(
+                        onPressed: _goToDiagnosis,
+                        child: Text(
+                          '診断から始める',
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-            ),
 
-            // ページビュー
-            Expanded(
-              child: PageView.builder(
-                controller: _pageController,
-                itemCount: _pages.length,
-                onPageChanged: (index) {
-                  setState(() {
-                    _currentPage = index;
-                  });
-                },
-                itemBuilder: (context, index) {
+                // ページビュー
+                Expanded(
+                  child: PageView.builder(
+                    controller: _pageController,
+                    itemCount: _pages.length,
+                    onPageChanged: (index) {
+                      setState(() {
+                        _currentPage = index;
+                      });
+                    },
+                    itemBuilder: (context, index) {
                   final page = _pages[index];
+                  final cs = Theme.of(context).colorScheme;
                   return Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 40),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        // アイコン
                         Container(
                           width: 120,
                           height: 120,
@@ -137,14 +169,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           ),
                         ),
                         const SizedBox(height: 40),
-
-                        // タイトル
                         Text(
                           page.title,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
+                            color: cs.onSurface,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -156,95 +186,100 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           ),
                         ),
                         const SizedBox(height: 24),
-
-                        // 説明
                         Text(
                           page.description,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
-                            color: AppColors.textSecondary,
+                            color: cs.onSurfaceVariant,
                             height: 1.8,
                           ),
                         ),
                       ],
                     ),
                   );
-                },
-              ),
-            ),
-
-            // インジケーター
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(_pages.length, (index) {
-                return AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: _currentPage == index ? 24 : 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(4),
-                    color: _currentPage == index
-                        ? AppColors.accent
-                        : AppColors.surfaceLight,
+                    },
                   ),
-                );
-              }),
-            ),
-            const SizedBox(height: 32),
+                ),
 
-            // ボタン
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 32),
-              child: Container(
-                width: double.infinity,
-                height: 56,
-                decoration: BoxDecoration(
-                  gradient: _currentPage == _pages.length - 1
-                      ? AppColors.primaryGradient
-                      : null,
-                  color: _currentPage != _pages.length - 1
-                      ? AppColors.surfaceLight
-                      : null,
-                  borderRadius: BorderRadius.circular(18),
-                  boxShadow: _currentPage == _pages.length - 1
-                      ? [
-                          BoxShadow(
-                            color: AppColors.primary.withValues(alpha: 0.3),
-                            blurRadius: 15,
-                            offset: const Offset(0, 6),
+                // インジケーター
+                Builder(
+                  builder: (context) {
+                    final cs = Theme.of(context).colorScheme;
+                    return Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(_pages.length, (index) {
+                        return AnimatedContainer(
+                          duration: const Duration(milliseconds: 300),
+                          margin: const EdgeInsets.symmetric(horizontal: 4),
+                          width: _currentPage == index ? 24 : 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(4),
+                            color: _currentPage == index
+                                ? AppColors.accent
+                                : cs.surface.withValues(alpha: 0.8),
                           ),
-                        ]
-                      : null,
+                        );
+                      }),
+                    );
+                  },
                 ),
-                child: ElevatedButton(
-                  onPressed: _goToNext,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    shadowColor: Colors.transparent,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
+                const SizedBox(height: 32),
+
+                // ボタン
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 32),
+                  child: Container(
+                    width: double.infinity,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      gradient: _currentPage == _pages.length - 1
+                          ? AppColors.primaryGradient
+                          : null,
+                      color: _currentPage != _pages.length - 1
+                          ? Theme.of(context).colorScheme.surface
+                          : null,
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
+                      boxShadow: _currentPage == _pages.length - 1
+                          ? [
+                              BoxShadow(
+                                color: AppColors.primary.withValues(alpha: 0.3),
+                                blurRadius: 16,
+                                offset: const Offset(0, 6),
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: ElevatedButton(
+                      onPressed: _goToNext,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        shadowColor: Colors.transparent,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.lg),
+                        ),
+                      ),
+                      child: Text(
+                        _currentPage == _pages.length - 1
+                            ? '診断ゲームを始める！'
+                            : '次へ',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: _currentPage == _pages.length - 1
+                              ? Colors.white
+                              : AppColors.textPrimary,
+                        ),
+                      ),
                     ),
                   ),
-                  child: Text(
-                    _currentPage == _pages.length - 1
-                        ? '診断ゲームを始める！'
-                        : '次へ',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: _currentPage == _pages.length - 1
-                          ? Colors.white
-                          : AppColors.textPrimary,
-                    ),
-                  ),
                 ),
-              ),
+                const SizedBox(height: 40),
+              ],
             ),
-            const SizedBox(height: 40),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

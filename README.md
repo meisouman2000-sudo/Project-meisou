@@ -34,7 +34,21 @@
    flutter run -d chrome
    ```
 
-3. **アプリの実行（iOSシミュレータ / Androidエミュレータ）**
+3. **アプリの実行（Webサーバー）**
+   常に **http://localhost:65459** で起動します。ホットリロードを有効にするには **必ず** `flutter run` で起動してください（`flutter build web` 後の静的ファイル配信ではホットリロードは動作しません）。
+
+   **簡単起動:** プロジェクトルートで `run_web.bat` をダブルクリック、またはターミナルで実行：
+   ```bash
+   # 外側のフォルダにいる場合
+   .\run_web.bat
+
+   # またはプロジェクトルート（pubspec.yaml があるフォルダ）で直接
+   flutter run -d web-server
+   ```
+   - **変更の自動反映**: `.vscode/settings.json` で「保存時にホットリロード」を有効にしています。ファイルを保存（Ctrl+S）すると、ブラウザに自動で反映されます。Dart/Flutter 拡張機能が必要です。
+   - 反映されない場合はターミナルで `R`（ホットリスタート）か、ブラウザで **Ctrl+Shift+R**（強制再読み込み）を試してください。
+
+4. **アプリの実行（iOSシミュレータ / Androidエミュレータ）**
    モバイルデバイスでの動作を確認する場合。
    ```bash
    # iOS
@@ -46,16 +60,29 @@
    flutter run -d android
    ```
 
-4. **検証（Lintチェック）**
+5. **検証（Lintチェック）**
    コードの品質チェックを行います。
    ```bash
    flutter analyze
    ```
+
+## デザイン方針（UI/UXトレンド）
+
+本アプリのUI/UXは **README2.md** に記載の「現在の主流UI/UXトレンドとベストプラクティス」に沿って設計しています。
+
+- **1画面1アクション**・ミニマルで余白を多めに
+- **ダークモード・アダプティブテーマ**（システム設定に追従）
+- **ソフトな角丸**・太めで読みやすいタイポグラフィ
+- **マイクロインタラクション**（タップフィードバックなど）
+- **初回1分で価値体験**（オンボーディングで「すぐ始める」オプション）
+- **アクセシビリティ**（タップターゲット最小48dp、テーマ対応）
+
+詳細は `docs/APP_OVERVIEW_FOR_UI_UX_RESEARCH.md` の「5.1 トレンド準拠」を参照。
 
 ## ディレクトリ構成
 - `lib/main.dart`: エントリーポイント
 - `lib/screens/`: 各画面の実装（Home, Usage, Diagnosis等）
 - `lib/widgets/`: 再利用可能なウィジェット（Buddy, SkillNode, CrystalGauge等）
 - `lib/models/`: データモデル（GameState, UserType, SkillTreeData等）
-- `lib/theme/`: テーマ定義、アイコン、カラーパレット
+- `lib/theme/`: テーマ定義（AppColors, AppRadius, AppTheme）、アイコン、カラーパレット
 - `lib/services/`: ビジネスロジック、バイブレーション制御等

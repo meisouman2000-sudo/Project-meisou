@@ -23,7 +23,7 @@ class SkillsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
@@ -31,9 +31,9 @@ class SkillsScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildHeader(),
+              _buildHeader(context),
               const SizedBox(height: 20),
-              _buildProgressOverview(),
+              _buildProgressOverview(context),
               const SizedBox(height: 24),
               // Lv.1
               _buildLevelSection(context, 1),
@@ -58,7 +58,8 @@ class SkillsScreen extends StatelessWidget {
   }
 
   /// ヘッダー
-  Widget _buildHeader() {
+  Widget _buildHeader(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final courseName = userType == UserType.diver
         ? 'イマジネーション・ダイバー'
         : 'アクション・レーサー';
@@ -74,13 +75,13 @@ class SkillsScreen extends StatelessWidget {
             Icon(courseIcon, color: userType == UserType.diver
                 ? const Color(0xFF00D4FF) : const Color(0xFFFF8C00), size: 28),
             const SizedBox(width: 8),
-            const Expanded(
+            Expanded(
               child: Text(
                 '脳内コネクト・マップ',
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  color: cs.onSurface,
                 ),
               ),
             ),
@@ -89,17 +90,15 @@ class SkillsScreen extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           'コース：$courseName',
-          style: const TextStyle(
-            fontSize: 13,
-            color: AppColors.textSecondary,
-          ),
+          style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant),
         ),
       ],
     );
   }
 
   /// 進捗概要カード
-  Widget _buildProgressOverview() {
+  Widget _buildProgressOverview(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final totalSkills = SkillTreeHelper.getSkills(userType).length;
     final completedCount = gameState.completedSkills
         .where((id) => SkillTreeHelper.getSkills(userType).any((s) => s.id == id))
@@ -111,20 +110,14 @@ class SkillsScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            AppColors.surfaceLight,
-            AppColors.surface,
-          ],
-        ),
+        color: cs.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: AppColors.primaryLight.withValues(alpha: 0.1),
+          color: AppColors.primaryLight.withValues(alpha: 0.2),
         ),
       ),
       child: Row(
         children: [
-          // 進捗リング
           SizedBox(
             width: 60,
             height: 60,
@@ -147,35 +140,34 @@ class SkillsScreen extends StatelessWidget {
                 ),
                 Text(
                   '$progressPercent%',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                    color: cs.onSurface,
                   ),
                 ),
               ],
             ),
           ),
           const SizedBox(width: 16),
-          // 統計
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   '習得スキル $completedCount / $totalSkills',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: cs.onSurface,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    _miniStat(AppIcons.badge, '${gameState.badges.length} バッジ'),
+                    _miniStat(context, AppIcons.badge, '${gameState.badges.length} バッジ'),
                     const SizedBox(width: 12),
-                    _miniStat(AppIcons.streak, '${gameState.streakDays} 日連続'),
+                    _miniStat(context, AppIcons.streak, '${gameState.streakDays} 日連続'),
                   ],
                 ),
               ],
@@ -186,15 +178,14 @@ class SkillsScreen extends StatelessWidget {
     );
   }
 
-  Widget _miniStat(IconData icon, String text) {
+  Widget _miniStat(BuildContext context, IconData icon, String text) {
+    final cs = Theme.of(context).colorScheme;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 14, color: AppColors.textSecondary),
+        Icon(icon, size: 14, color: cs.onSurfaceVariant),
         const SizedBox(width: 4),
-        Text(text, style: const TextStyle(
-          fontSize: 12, color: AppColors.textSecondary,
-        )),
+        Text(text, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
       ],
     );
   }
@@ -214,10 +205,11 @@ class SkillsScreen extends StatelessWidget {
         ? [const Color(0xFF00D4FF), const Color(0xFF6EC1E4), const Color(0xFF1A73E8)]
         : [const Color(0xFFFF8C00), const Color(0xFFE4A06E), const Color(0xFFFF5722)];
 
+    final cs = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: cs.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isUnlocked
@@ -261,7 +253,7 @@ class SkillsScreen extends StatelessWidget {
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
                         color: isUnlocked
-                            ? AppColors.textPrimary
+                            ? cs.onSurface
                             : AppColors.textMuted,
                       ),
                     ),
@@ -270,7 +262,7 @@ class SkillsScreen extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 11,
                         color: isUnlocked
-                            ? AppColors.textSecondary
+                            ? cs.onSurfaceVariant
                             : AppColors.textMuted,
                       ),
                     ),
@@ -362,10 +354,11 @@ class SkillsScreen extends StatelessWidget {
     final hidden = SkillTreeHelper.getHiddenNode(userType);
     final isUnlocked = gameState.hiddenNodeUnlocked;
 
+    final cs = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: cs.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isUnlocked
@@ -421,7 +414,7 @@ class SkillsScreen extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12,
                     color: isUnlocked
-                        ? AppColors.textSecondary
+                        ? cs.onSurfaceVariant
                         : AppColors.textMuted,
                   ),
                 ),
@@ -440,10 +433,11 @@ class SkillsScreen extends StatelessWidget {
     final isUnlocked = lv2Skills.every(
         (s) => gameState.completedSkills.contains(s.id));
 
+    final cs = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: cs.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isUnlocked
@@ -465,7 +459,7 @@ class SkillsScreen extends StatelessWidget {
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
                   color: isUnlocked
-                      ? AppColors.textPrimary
+                      ? cs.onSurface
                       : AppColors.textMuted,
                 ),
               ),
@@ -479,7 +473,7 @@ class SkillsScreen extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               color: isUnlocked
-                  ? AppColors.textSecondary
+                  ? cs.onSurfaceVariant
                   : AppColors.textMuted,
             ),
           ),
@@ -489,6 +483,7 @@ class SkillsScreen extends StatelessWidget {
               children: [
                 Expanded(
                   child: _buildRouteCard(
+                    context,
                     icon: AppIcons.relax,
                     title: 'リラックス特化',
                     description: '副交感神経を優先的に強化',
@@ -498,6 +493,7 @@ class SkillsScreen extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _buildRouteCard(
+                    context,
                     icon: AppIcons.focus,
                     title: '集中力特化',
                     description: '前頭前野の集中回路を強化',
@@ -512,12 +508,14 @@ class SkillsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildRouteCard({
+  Widget _buildRouteCard(
+    BuildContext context, {
     required IconData icon,
     required String title,
     required String description,
     required Color color,
   }) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -540,10 +538,7 @@ class SkillsScreen extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             description,
-            style: const TextStyle(
-              fontSize: 10,
-              color: AppColors.textSecondary,
-            ),
+            style: TextStyle(fontSize: 10, color: cs.onSurfaceVariant),
             textAlign: TextAlign.center,
           ),
         ],
@@ -558,111 +553,100 @@ class SkillsScreen extends StatelessWidget {
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (context) => Container(
-        padding: const EdgeInsets.all(24),
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // ハンドル
-            Container(
-              width: 40, height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.textMuted,
-                borderRadius: BorderRadius.circular(2),
+      builder: (ctx) {
+        final cs = Theme.of(ctx).colorScheme;
+        return Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: cs.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40, height: 4,
+                decoration: BoxDecoration(
+                  color: cs.onSurfaceVariant.withValues(alpha: 0.5),
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
-            ),
-            const SizedBox(height: 20),
-
-            // アイコン＋名前
-            Container(
-              width: 56, height: 56,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: (userType == UserType.diver
-                    ? const Color(0xFF00D4FF) : const Color(0xFFFF8C00))
-                    .withValues(alpha: 0.15),
+              const SizedBox(height: 20),
+              Container(
+                width: 56, height: 56,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: (userType == UserType.diver
+                      ? const Color(0xFF00D4FF) : const Color(0xFFFF8C00))
+                      .withValues(alpha: 0.15),
+                ),
+                child: Icon(
+                  skill.icon,
+                  size: 32,
+                  color: userType == UserType.diver
+                      ? const Color(0xFF00D4FF) : const Color(0xFFFF8C00),
+                ),
               ),
-              child: Icon(
-                skill.icon,
-                size: 32,
-                color: userType == UserType.diver
-                    ? const Color(0xFF00D4FF) : const Color(0xFFFF8C00),
+              const SizedBox(height: 8),
+              Text(
+                skill.name,
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: cs.onSurface,
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              skill.name,
-              style: const TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+              const SizedBox(height: 4),
+              Text(
+                skill.description,
+                style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant),
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              skill.description,
-              style: const TextStyle(
-                fontSize: 14,
-                color: AppColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // 報酬情報
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _infoChip(AppIcons.timer, '${skill.durationMinutes}分'),
-                const SizedBox(width: 12),
-                _infoChip(AppIcons.exp, '+${skill.expReward} EXP'),
-                if (skill.badge != null) ...[
-                  const SizedBox(width: 12),
-                  _infoChip(AppIcons.badge, skill.badge!),
-                ],
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            // 脳科学的効果
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceLight,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Row(
-                    children: [
-                      Icon(AppIcons.brainEffect, size: 14, color: AppColors.textPrimary),
-                      const SizedBox(width: 4),
-                      const Text(
-                        '脳への効果',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    skill.brainEffect,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
+                  _infoChip(ctx, AppIcons.timer, '${skill.durationMinutes}分'),
+                  const SizedBox(width: 12),
+                  _infoChip(ctx, AppIcons.exp, '+${skill.expReward} EXP'),
+                  if (skill.badge != null) ...[
+                    const SizedBox(width: 12),
+                    _infoChip(ctx, AppIcons.badge, skill.badge!),
+                  ],
                 ],
               ),
-            ),
+              const SizedBox(height: 16),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: cs.surface.withValues(alpha: 0.8),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(AppIcons.brainEffect, size: 14, color: cs.onSurface),
+                        const SizedBox(width: 4),
+                        Text(
+                          '脳への効果',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: cs.onSurface,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      skill.brainEffect,
+                      style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
             const SizedBox(height: 20),
 
             // アクションボタン
@@ -674,7 +658,7 @@ class SkillsScreen extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: () {
                     HapticPatterns.skillUnlockBasic();
-                    Navigator.pop(context);
+                    Navigator.pop(ctx);
                     // TODO: セッション画面へ遷移
                   },
                   style: ElevatedButton.styleFrom(
@@ -719,18 +703,18 @@ class SkillsScreen extends StatelessWidget {
                     width: double.infinity,
                     height: 44,
                     child: OutlinedButton(
-                      onPressed: () => Navigator.pop(context),
+                      onPressed: () => Navigator.pop(ctx),
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: AppColors.textMuted),
+                        side: BorderSide(color: Theme.of(ctx).colorScheme.outline),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text(
+                      child: Text(
                         'もう一度練習する（熟練度UP）',
                         style: TextStyle(
                           fontSize: 13,
-                          color: AppColors.textSecondary,
+                          color: Theme.of(ctx).colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -741,28 +725,30 @@ class SkillsScreen extends StatelessWidget {
             const SizedBox(height: 16),
           ],
         ),
-      ),
+      );
+    },
     );
   }
 
-  Widget _infoChip(IconData icon, String text) {
+  Widget _infoChip(BuildContext context, IconData icon, String text) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
+        color: cs.surface.withValues(alpha: 0.8),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: AppColors.textSecondary),
+          Icon(icon, size: 14, color: cs.onSurfaceVariant),
           const SizedBox(width: 4),
           Text(
             text,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
+              color: cs.onSurface,
             ),
           ),
         ],

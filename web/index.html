@@ -19,6 +19,10 @@
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="A new Flutter project.">
+  <!-- キャッシュで古いビルドが表示されるのを防ぐ（Webサーバー配信時） -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -29,10 +33,20 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>mind_buddy</title>
+  <title>Mind Buddy</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    body { margin: 0; background: #0D0D1A; }
+    #loading { position: fixed; inset: 0; z-index: 9999; background: #0D0D1A; color: rgba(255,255,255,0.8); display: flex; align-items: center; justify-content: center; flex-direction: column; font-family: sans-serif; }
+    #loading .spinner { width: 40px; height: 40px; margin-bottom: 16px; border: 3px solid rgba(124,92,252,0.3); border-top-color: #7C5CFC; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
 </head>
 <body>
+  <div id="loading">
+    <div class="spinner"></div>
+    <div>Mind Buddy を読み込み中...</div>
+  </div>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

@@ -217,7 +217,7 @@ class _SignalCatchScreenState extends State<SignalCatchScreen>
   /// イントロ画面（ルール説明）
   Widget _buildIntroScreen() {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(32),
@@ -391,7 +391,7 @@ class _SignalCatchScreenState extends State<SignalCatchScreen>
   /// ゲームプレイ画面
   Widget _buildGameScreen() {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: GestureDetector(
         onTap: _onTap,
         behavior: HitTestBehavior.opaque,
@@ -498,7 +498,7 @@ class _SignalCatchScreenState extends State<SignalCatchScreen>
               // ゲーム終了時のオーバーレイ
               if (_gameFinished)
                 Container(
-                  color: AppColors.background.withValues(alpha: 0.8),
+                  color: Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.8),
                   child: Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,

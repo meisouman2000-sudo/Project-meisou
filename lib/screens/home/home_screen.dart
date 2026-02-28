@@ -57,19 +57,19 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 16),
+              const SizedBox(height: 24),
 
               // ヘッダー（挨拶＋ストリーク）
-              _buildGreetingHeader(),
-              const SizedBox(height: 20),
+              _buildGreetingHeader(context),
+              const SizedBox(height: 28),
 
               // ネリ（バディ）
               Center(
@@ -87,7 +87,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
 
               // クリスタル・ゲージ（水が溜まるクリスタル容器）
               Center(
@@ -102,23 +102,27 @@ class _HomeScreenState extends State<HomeScreen> {
                   reps: widget.gameState.totalReps,
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
 
-              // タイプ別パラメータバー
-              _buildParameterBar(),
-              const SizedBox(height: 16),
+              // 1画面1アクション: メインCTA「今日の瞑想を始める」を最上部近くに
+              _buildPrimaryCTA(context),
+              const SizedBox(height: 24),
+
+              // タイプ別パラメータバー（控えめに）
+              _buildParameterBar(context),
+              const SizedBox(height: 20),
 
               // デイリークエスト
-              _buildDailyQuest(),
-              const SizedBox(height: 16),
+              _buildDailyQuest(context),
+              const SizedBox(height: 20),
 
               // ショートカットモード
-              _buildShortcutMode(),
-              const SizedBox(height: 16),
+              _buildShortcutMode(context),
+              const SizedBox(height: 20),
 
               // 今日のステータス
-              _buildTodayStatus(),
-              const SizedBox(height: 40),
+              _buildTodayStatus(context),
+              const SizedBox(height: 48),
             ],
           ),
         ),
@@ -126,8 +130,47 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  /// 1画面1アクション: メインCTA（今日の瞑想を始める）
+  Widget _buildPrimaryCTA(BuildContext context) {
+    return _TapScaleWidget(
+      onTap: () {
+        HapticFeedback.mediumImpact();
+        // TODO: セッション画面へ遷移
+      },
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 24),
+        decoration: BoxDecoration(
+          gradient: AppColors.primaryGradient,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primary.withValues(alpha: 0.35),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.play_circle_filled_rounded, color: Colors.white, size: 28),
+            const SizedBox(width: 12),
+            Text(
+              '今日の瞑想を始める',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   /// 挨拶ヘッダー
-  Widget _buildGreetingHeader() {
+  Widget _buildGreetingHeader(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -136,10 +179,10 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Text(
               _greeting,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 2),
@@ -166,10 +209,10 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         // ストリーク表示
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(12),
+            color: Theme.of(context).colorScheme.surface,
+            borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
           child: Column(
             children: [
@@ -190,14 +233,14 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// タイプ固有パラメータバー
-  Widget _buildParameterBar() {
+  Widget _buildParameterBar(BuildContext context) {
     final paramValue = widget.gameState.typeParameter / 100.0;
 
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.8),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -212,10 +255,10 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(width: 6),
               Text(
                 widget.gameState.typeParameterName,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               const Spacer(),
@@ -265,18 +308,18 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// デイリークエスト
-  Widget _buildDailyQuest() {
+  Widget _buildDailyQuest(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            _brightAccent.withValues(alpha: 0.15),
-            AppColors.surface,
+            _brightAccent.withValues(alpha: 0.12),
+            Theme.of(context).colorScheme.surface,
           ],
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(
           color: _brightAccent.withValues(alpha: 0.2),
         ),
@@ -293,7 +336,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
             ],
@@ -303,13 +346,14 @@ class _HomeScreenState extends State<HomeScreen> {
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.surfaceLight,
-              borderRadius: BorderRadius.circular(12),
+              color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.8),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             child: Row(
               children: [
                 Container(
-                  width: 36, height: 36,
+                  width: 44,
+                  height: 44,
                   decoration: BoxDecoration(
                     color: _brightAccent.withValues(alpha: 0.2),
                     shape: BoxShape.circle,
@@ -333,10 +377,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       Text(
                         widget.gameState.dailyQuestText,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -348,7 +392,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           fontSize: 11,
                           color: widget.gameState.todaySessions > 0
                               ? const Color(0xFF4CAF50)
-                              : AppColors.textSecondary,
+                              : Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -363,18 +407,18 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// ショートカットモード（30秒緊急クエスト）
-  Widget _buildShortcutMode() {
-    return GestureDetector(
+  Widget _buildShortcutMode(BuildContext context) {
+    return _TapScaleWidget(
       onTap: () {
         HapticFeedback.mediumImpact();
         // TODO: 30秒セッションへ遷移
       },
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 18),
         decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(
             color: const Color(0xFFE91E63).withValues(alpha: 0.2),
           ),
@@ -392,7 +436,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -401,23 +445,23 @@ class _HomeScreenState extends State<HomeScreen> {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
-                  SizedBox(height: 2),
+                  const SizedBox(height: 2),
                   Text(
                     'やる気が出ない日でもストリーク維持！',
                     style: TextStyle(
                       fontSize: 11,
-                      color: AppColors.textSecondary,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(
+            Icon(
               Icons.chevron_right,
-              color: AppColors.textMuted,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ],
         ),
@@ -426,28 +470,28 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// 今日のステータス
-  Widget _buildTodayStatus() {
+  Widget _buildTodayStatus(BuildContext context) {
     final minutes = widget.gameState.todayDurationSeconds ~/ 60;
 
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.8),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(AppIcons.calendar, color: AppColors.textPrimary, size: 16),
+              Icon(AppIcons.calendar, color: Theme.of(context).colorScheme.onSurface, size: 16),
               const SizedBox(width: 4),
-              const Text(
+              Text(
                 '今日のステータス',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
             ],
@@ -482,12 +526,61 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 10,
-            color: AppColors.textSecondary,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
       ],
+    );
+  }
+}
+
+/// タップ時に軽く縮むマイクロインタラクション（Depth・フィードバック）
+class _TapScaleWidget extends StatefulWidget {
+  final VoidCallback onTap;
+  final Widget child;
+
+  const _TapScaleWidget({required this.onTap, required this.child});
+
+  @override
+  State<_TapScaleWidget> createState() => _TapScaleWidgetState();
+}
+
+class _TapScaleWidgetState extends State<_TapScaleWidget>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _scale;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 120),
+      vsync: this,
+    );
+    _scale = Tween<double>(begin: 1, end: 0.97).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) => _controller.forward(),
+      onTapUp: (_) => _controller.reverse(),
+      onTapCancel: () => _controller.reverse(),
+      onTap: widget.onTap,
+      child: ScaleTransition(
+        scale: _scale,
+        child: widget.child,
+      ),
     );
   }
 }

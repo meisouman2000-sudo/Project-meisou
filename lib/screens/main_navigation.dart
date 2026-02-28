@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../theme/app_theme.dart';
 import '../models/user_type.dart';
 import '../models/game_state.dart';
 import 'home/home_screen.dart';
 import 'skills/skills_screen.dart';
+import 'subscription/subscription_screen.dart';
 import 'menu/menu_screen.dart';
 
 /// メインナビゲーション
-/// ボトムナビゲーションで3つのタブ（ホーム/スキル/メニュー）を切替え
+/// ボトムナビゲーションで4つのタブ（ホーム/スキル/プレミアム会員/メニュー）を切替え
 class MainNavigation extends StatefulWidget {
   final UserType? userType;
 
@@ -32,6 +34,7 @@ class _MainNavigationState extends State<MainNavigation> {
     _screens = [
       HomeScreen(userType: _userType, gameState: _gameState),
       SkillsScreen(userType: _userType, gameState: _gameState),
+      const SubscriptionScreen(showBackButton: false),
       const MenuScreen(),
     ];
   }
@@ -45,24 +48,25 @@ class _MainNavigationState extends State<MainNavigation> {
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: Theme.of(context).colorScheme.surface,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.3),
-              blurRadius: 20,
-              offset: const Offset(0, -5),
+              color: Colors.black.withValues(alpha: 0.15),
+              blurRadius: 16,
+              offset: const Offset(0, -4),
             ),
           ],
         ),
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildNavItem(0, Icons.home_rounded, 'ホーム'),
-                _buildNavItem(1, Icons.account_tree_rounded, 'スキル'),
-                _buildNavItem(2, Icons.grid_view_rounded, 'メニュー'),
+                _buildNavItem(context, 0, Icons.home_rounded, 'ホーム'),
+                _buildNavItem(context, 1, Icons.account_tree_rounded, 'スキル'),
+                _buildNavItem(context, 2, Icons.workspace_premium_rounded, 'プレミアム会員'),
+                _buildNavItem(context, 3, Icons.grid_view_rounded, 'メニュー'),
               ],
             ),
           ),
@@ -71,43 +75,53 @@ class _MainNavigationState extends State<MainNavigation> {
     );
   }
 
-  Widget _buildNavItem(int index, IconData icon, String label) {
+  Widget _buildNavItem(BuildContext context, int index, IconData icon, String label) {
     final isSelected = _currentIndex == index;
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _currentIndex = index;
-        });
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? AppColors.primary.withValues(alpha: 0.15)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              color: isSelected ? AppColors.accent : AppColors.textSecondary,
-              size: 22,
-            ),
-            if (isSelected) ...[
-              const SizedBox(width: 8),
-              Text(
-                label,
-                style: const TextStyle(
-                  color: AppColors.accent,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
+    final theme = Theme.of(context);
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () {
+          HapticFeedback.selectionClick();
+          setState(() => _currentIndex = index);
+        },
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          constraints: const BoxConstraints(
+            minHeight: kMinTouchTarget,
+            minWidth: kMinTouchTarget,
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? AppColors.primary.withValues(alpha: 0.12)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                color: isSelected ? AppColors.accent : theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                size: 24,
               ),
+              if (isSelected) ...[
+                const SizedBox(width: 8),
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: AppColors.accent,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

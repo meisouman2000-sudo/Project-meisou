@@ -1,0 +1,7 @@
+{
+  // 保存時に自動でホットリロード（手動で r を押す必要なし）
+  "dart.flutterHotReloadOnSave": "always",
+  // オプション: 編集中も自動保存して反映させる場合
+  "files.autoSave": "afterDelay",
+  "files.autoSaveDelay": 1000
+}
